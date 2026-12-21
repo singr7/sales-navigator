@@ -1,0 +1,15 @@
+# Linux (systemd): sudo cp deploy/sales-navigator.service /etc/systemd/system/
+# then: sudo systemctl enable --now sales-navigator
+[Unit]
+Description=Panacea Bioedge Sales Navigator
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/sales-navigator
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+User=www-data
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

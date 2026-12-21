@@ -1,0 +1,10 @@
+node_modules/
+data/
+demo-data/
+.env
+*.db
+*.db.tmp
+.DS_Store
+scripts/demo-video/node_modules/
+scripts/demo-video/work/
+scripts/demo-video/out/

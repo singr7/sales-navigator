@@ -1,0 +1,63 @@
+# Panacea Bioedge · Sales Navigator — app + automatic HTTPS (Caddy / Let's Encrypt)
+#
+#   cp .env.example .env     # set DOMAIN, ACME_EMAIL, TZ
+#   docker compose up -d --build
+#
+# Open ports 80 and 443 (EC2: security group; Ubuntu: ufw). Point DOMAIN's DNS
+# at this server first — or use <public-ip-with-dashes>.sslip.io (no DNS needed).
+
+services:
+  app:
+    build: .
+    image: sales-navigator:latest
+    container_name: sales-navigator
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "4300"
+      HOST: "0.0.0.0"
+      DATA_DIR: /data
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes:
+      - app-data:/data
+    expose:
+      - "4300"
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: sales-navigator-https
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env (your domain, or <ip-with-dashes>.sslip.io)}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    # Adds the Let's Encrypt contact email only when ACME_EMAIL is set
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        { [ -n "$$ACME_EMAIL" ] && printf '{\n\temail %s\n}\n' "$$ACME_EMAIL"; cat /etc/caddy/Caddyfile; } > /tmp/Caddyfile
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  app-data:      # database, receipts, voice notes, daily backups
+  caddy-data:    # TLS certificates
+  caddy-config:

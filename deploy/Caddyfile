@@ -1,0 +1,8 @@
+# Used by docker-compose.yml. DOMAIN (and optional ACME_EMAIL) come from .env.
+{$DOMAIN} {
+	encode zstd gzip
+	header -Server
+	reverse_proxy app:4300 {
+		flush_interval -1   # keep live updates (server-sent events) streaming
+	}
+}

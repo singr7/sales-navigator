@@ -1,0 +1,12 @@
+{
+  "name": "sales-navigator-demo-video",
+  "private": true,
+  "type": "module",
+  "description": "Records a narrated walkthrough of Sales Navigator (Kokoro TTS + headless Chrome + ffmpeg)",
+  "scripts": { "build": "node make-video.mjs" },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "kokoro-js": "^1.2.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}
